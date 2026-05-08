@@ -172,7 +172,9 @@ export function SessionDetail() {
   const lastAssistantMessage = messages?.filter(m => m.info.role === 'assistant').at(-1);
   const lastAssistantText = getAssistantText(lastAssistantMessage);
   const latestPlayableAssistant = useMemo(() => getLatestPlayableAssistantMessage(messages), [messages]);
-  const hasIncompleteMessages = lastAssistantMessage ? !('completed' in lastAssistantMessage.info.time && lastAssistantMessage.info.time.completed) : false;
+  const hasIncompleteMessages = messages?.some(m =>
+    m.info.role === 'assistant' && !(m.info.time.completed)
+  ) ?? false;
   const isStreamingResponse = hasIncompleteMessages && isSessionActive;
   const assistantFileBasePath = assistantMode?.directory.split('/').filter(Boolean).at(-1);
   const workspaceBasePath = (isAssistantSession ? assistantFileBasePath : repo?.localPath) ?? repo?.localPath;

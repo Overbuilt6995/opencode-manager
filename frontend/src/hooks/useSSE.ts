@@ -11,6 +11,8 @@ import type { EventStreamSubscription } from '@/lib/opencode-event-stream'
 import { parseOpenCodeError } from '@/lib/opencode-errors'
 import { createPartsBatcher } from '@/lib/partsBatcher'
 
+let reloadTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
 const getEventDirectory = (event: SSEEvent): string | undefined => {
   const directory = (event as { directory?: unknown }).directory
   return typeof directory === 'string' ? directory : undefined
@@ -28,7 +30,11 @@ const handleRestartServer = async () => {
         id: 'restart-server',
         duration: 3000,
       })
-      setTimeout(() => {
+      if (reloadTimeoutId !== null) {
+        clearTimeout(reloadTimeoutId)
+      }
+      reloadTimeoutId = setTimeout(() => {
+        reloadTimeoutId = null
         window.location.reload()
       }, 2000)
     } else {

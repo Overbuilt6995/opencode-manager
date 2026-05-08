@@ -4,6 +4,7 @@ type UpdateCallback = () => void;
 
 let updateCallback: UpdateCallback | null = null;
 let updatePending = false;
+let updateIntervalId: ReturnType<typeof setInterval> | null = null;
 
 function notifyUpdate() {
   if (!updateCallback) {
@@ -54,7 +55,7 @@ export function registerServiceWorker(): void {
         });
       });
 
-      setInterval(() => {
+      updateIntervalId = setInterval(() => {
         registration.update().catch(() => {});
       }, 60 * 60 * 1000);
     })
@@ -64,6 +65,18 @@ export function registerServiceWorker(): void {
 export async function getServiceWorkerRegistration(): Promise<ServiceWorkerRegistration | null> {
   if (!("serviceWorker" in navigator)) return null;
   return (await navigator.serviceWorker.getRegistration("/")) ?? null;
+}
+
+export function unregisterServiceWorker(): void {
+  if (updateIntervalId !== null) {
+    clearInterval(updateIntervalId);
+    updateIntervalId = null;
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistration("/").then((registration) => {
+      registration?.unregister();
+    });
+  }
 }
 
 export function urlBase64ToUint8Array(base64String: string): Uint8Array {

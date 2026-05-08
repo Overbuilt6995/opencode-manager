@@ -72,7 +72,8 @@ export function createPartsBatcher(
               if (part.id !== operation.partID) return part
 
               const currentValue = (part as Record<string, unknown>)[operation.field]
-              const nextValue = `${typeof currentValue === 'string' ? currentValue : ''}${operation.delta}`
+              const baseValue = typeof currentValue === 'string' ? currentValue : ''
+              const nextValue = baseValue + operation.delta
               return { ...part, [operation.field]: nextValue } as Part
             }),
           }

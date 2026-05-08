@@ -338,8 +338,8 @@ export class OpenCodeEventStream {
     this.subscribers.forEach((subscriber) => {
       try {
         subscriber.onHealthChange?.(health)
-      } catch {
-        void 0
+      } catch (err) {
+        console.error('[OpenCodeEventStream] subscriber error:', err)
       }
     })
   }
@@ -348,8 +348,8 @@ export class OpenCodeEventStream {
     this.subscribers.forEach((subscriber) => {
       try {
         subscriber.onStatusChange?.(connected)
-      } catch {
-        void 0
+      } catch (err) {
+        console.error('[OpenCodeEventStream] subscriber error:', err)
       }
     })
   }
@@ -358,8 +358,8 @@ export class OpenCodeEventStream {
     this.subscribers.forEach((subscriber) => {
       try {
         subscriber.onEvent(data)
-      } catch {
-        void 0
+      } catch (err) {
+        console.error('[OpenCodeEventStream] subscriber error:', err)
       }
     })
   }
