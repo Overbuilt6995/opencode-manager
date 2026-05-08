@@ -259,7 +259,7 @@ export function SessionDetail() {
     enabled: !!repoDirectory && !!sessionId,
     refetchOnMount: 'always',
     refetchOnReconnect: true,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchInterval: !sseHealth.isHealthy && (isSessionActive || hasIncompleteMessages) ? PENDING_ACTION_SYNC_INTERVAL_MS : false,
     retry: false,
   })

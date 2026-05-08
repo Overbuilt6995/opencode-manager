@@ -120,7 +120,7 @@ export function useAutoScroll({
       container.removeEventListener('keydown', handleKeyDown)
       container.removeEventListener('scroll', handleScroll)
     }
-  }, [containerRef, sessionId, messages])
+  }, [containerRef])
 
   useEffect(() => {
     if (!containerRef?.current || !messages) return

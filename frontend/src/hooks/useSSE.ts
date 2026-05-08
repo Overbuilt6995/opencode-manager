@@ -50,6 +50,8 @@ export const useSSE = (opcodeUrl: string | null | undefined, directory?: string,
   const client = useOpenCodeClient(opcodeUrl, directory)
   const queryClient = useQueryClient()
   const mountedRef = useRef(true)
+  const connectedRef = useRef(false)
+  const syncTimeoutRef = useRef<ReturnType<typeof setTimeout>>()
   const sessionIdRef = useRef(currentSessionId)
   const statusSyncVersionRef = useRef(0)
   const eventStreamSubscriptionRef = useRef<EventStreamSubscription | null>(null)
@@ -376,13 +378,17 @@ export const useSSE = (opcodeUrl: string | null | undefined, directory?: string,
 
     const handleStatusChange = (connected: boolean) => {
       if (!mountedRef.current) return
+      connectedRef.current = connected
       setIsConnected(connected)
       setIsReconnecting(!connected)
       
       if (connected) {
         setError(null)
         fetchInitialData()
-        syncCurrentSession()
+        clearTimeout(syncTimeoutRef.current)
+        syncTimeoutRef.current = setTimeout(() => {
+          if (mountedRef.current) syncCurrentSession()
+        }, 300)
         eventStreamSubscriptionRef.current?.reportVisibility(document.visibilityState === 'visible', sessionIdRef.current)
       } else {
         setError('Connection lost. Reconnecting...')
@@ -397,7 +403,7 @@ export const useSSE = (opcodeUrl: string | null | undefined, directory?: string,
     eventStreamSubscriptionRef.current = subscription
 
     const handleReconnect = () => {
-      subscription.reconnect()
+      if (!connectedRef.current) subscription.reconnect()
     }
 
     const handleVisibilityChange = () => {
@@ -409,6 +415,7 @@ export const useSSE = (opcodeUrl: string | null | undefined, directory?: string,
     window.addEventListener('online', handleReconnect)
 
     return () => {
+      clearTimeout(syncTimeoutRef.current)
       mountedRef.current = false
       statusSyncVersionRef.current += 1
       document.removeEventListener('visibilitychange', handleVisibilityChange)
